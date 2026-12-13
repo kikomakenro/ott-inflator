@@ -1,0 +1,27 @@
+name: Build VST3 Plugin
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile Faust to VST3 & AU
+        uses: grame-cncm/faust-actions@v1
+        id: faust
+        with:
+          target: juce
+          dsp: ott_inflator.dsp
+          name: OTT_Inflator
+
+      - name: Upload compiled plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: OTT_Inflator-macOS
+          path: ${{ steps.faust.outputs.zip }}
+          archive: false
